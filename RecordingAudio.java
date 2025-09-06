@@ -6,9 +6,22 @@ import javax.swing.JOptionPane;
 public class RecordingAudio {
     public static void record(){
         try{
-            AudioFormat format = new AudioFormat(44100, 16, 2, true, false);
+            AudioDevice selectedDevice = FindDevices.selectRecordingDevice();
+            if (selectedDevice == null){
+                System.out.println("No devices availible!");
+                return;
+            }
+
+            //Select Mono or Stereo Audio
+            int channel;
+            String[] options = {"Mono", "Stereo"};
+            var MonoOrStereo = JOptionPane.showOptionDialog(null, "Would you like to record in Mono or Stereo?", null, 0, 3, null, options, options[0]);
+            channel = MonoOrStereo + 1;
+
+            AudioFormat format = new AudioFormat(44100, 16, channel, true, false);
             DataLine.Info dataLine = new DataLine.Info(TargetDataLine.class, format);
-            TargetDataLine recordingLine = (TargetDataLine)AudioSystem.getLine(dataLine);
+            Mixer recordingMixer = AudioSystem.getMixer(selectedDevice.getMixerInfo());
+            TargetDataLine recordingLine = (TargetDataLine)recordingMixer.getLine(dataLine);
             recordingLine.open();
             //Begin Recording
             JOptionPane.showMessageDialog(null, "Press OK to begin Recording");
